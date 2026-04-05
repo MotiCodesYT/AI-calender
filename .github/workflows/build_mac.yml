@@ -1,0 +1,29 @@
+name: Build Mac Version
+on: [push]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install customtkinter google-genai tkcalendar pyinstaller
+
+      - name: Build with PyInstaller
+        # We use --windowed so it doesn't open a terminal on the Mac
+        run: |
+          pyinstaller --noconsole --onefile --windowed --name "Moti-Cal" calendar_app.py
+
+      - name: Upload the App
+        uses: actions/upload-artifact@v4
+        with:
+          name: Moti-Cal-Mac
+          path: dist/Moti-Cal.app
